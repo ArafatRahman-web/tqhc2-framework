@@ -58,5 +58,7 @@ def test_resume_reuses_finished_detectors_and_gives_the_same_results(tmp_path):
     assert manifest["n_resumed"] == 5
     cols = [c for c in a.columns if c != "latency_us"]
     pd.testing.assert_frame_equal(a[cols], b[cols])
-    _, again = harness.run(dict(cfg, seeds=[1]), root=str(tmp_path), log=quiet, resume=True)
-    assert again["n_resumed"] == 0                         # another config never reuses them
+    _, more = harness.run(dict(cfg, seeds=[0, 1]), root=str(tmp_path), log=quiet, resume=True)
+    assert more["n_resumed"] == 8                          # adding a seed keeps the finished one
+    _, other = harness.run(dict(cfg, val_frac=0.4), root=str(tmp_path), log=quiet, resume=True)
+    assert other["n_resumed"] == 0                         # a setting that matters is never mixed

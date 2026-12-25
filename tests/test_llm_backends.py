@@ -43,6 +43,19 @@ def test_real_backends_fit_score_and_repeat(tiny, binary, spec):
     assert np.allclose(p[0], p[1])
 
 
+def test_shared_prefix_cache_gives_the_same_scores(tiny, binary):
+    """The cached scorer must match reading each prompt alone, in full."""
+    det = detectors.build(dict(type="llm_prompted", model=tiny["llm_prompted"], shots=2, batch_size=7), seed=0)
+    det.fit(binary, None, binary.y.to_numpy())
+    flows, b = binary.sample(30, random_state=0), det.backend
+    alone = []
+    for _, r in flows.iterrows():
+        with torch.no_grad():
+            logits = b.m(**b.tok(serialiser.prompt(r, det.examples), return_tensors="pt")).logits[0, -1, b.ids]
+        alone.append(torch.softmax(logits.float(), -1)[1].item())
+    assert np.allclose(det.predict_proba(flows, None), alone, atol=1e-5)
+
+
 def test_half_precision_checkpoint_is_trained_in_float32(tiny, binary):
     det = detectors.build(dict(type="llm_lora", model=tiny["llm_lora"], epochs=1, n_per_class=40), seed=0)
     det.fit(binary, None, binary.y.to_numpy())

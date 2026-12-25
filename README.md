@@ -63,7 +63,7 @@ Configs and seeds live in `configs/` and are tracked by Git; data, caches and re
 (`.gitignore`). Each `manifest.json` records the commit the run came from, so a marker can check out
 that commit and rerun the same command. A commit marked `-dirty` had uncommitted changes.
 
-## Status (v0.5.0)
+## Status (v0.5.1)
 
 - Classical path (loader to harness): built, unit-tested and smoke-run on Testbed C.
 - LLM detectors: built; the real Hugging Face code runs in the tests on tiny random models. Not yet run on

@@ -56,8 +56,10 @@ def config_hash(cfg):
 
 
 def _unit_path(out_dir, cfg, *parts):
-    """File that stores one finished detector run; the hash ties it to this config and version."""
-    key = json.dumps([__version__, config_hash(cfg), *parts])
+    """File that stores one finished detector run. Its name depends on the version, on every setting
+    that affects the run and on `parts`, not on which other seeds or detectors the config lists."""
+    shared = {k: v for k, v in cfg.items() if k not in ("name", "seeds", "detectors", "regimes", "feature_sets")}
+    key = json.dumps([__version__, config_hash(shared), *parts], sort_keys=True)
     return os.path.join(out_dir, "partial", hashlib.sha256(key.encode()).hexdigest()[:16] + ".json")
 
 

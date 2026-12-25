@@ -20,9 +20,12 @@ def main():
     ap.add_argument("--verify-only", action="store_true", help="only check the dataset checksums")
     ap.add_argument("--download", action="store_true", help="first fetch missing archives from Zenodo (31 MB for A-C, 2 MB for D)")
     ap.add_argument("--resume", action="store_true", help="continue an interrupted run of the same config")
+    ap.add_argument("--seeds", type=int, nargs="+", help="run only these seeds; add the others later with --resume")
     args = ap.parse_args()
     with open(args.config) as f:
         cfg = yaml.safe_load(f)
+    if args.seeds:
+        cfg["seeds"] = args.seeds
     raw = os.path.join(ROOT, cfg["data"]["raw_dir"])
     if args.download:
         loader.download(raw, loader.archives_for(cfg["data"]["testbeds"]))

@@ -193,7 +193,7 @@ class HFLabelScorer:
         from transformers import AutoModelForCausalLM, AutoTokenizer
         torch.manual_seed(seed)
         self.tok = AutoTokenizer.from_pretrained(model)
-        self.tok.padding_side = "left"
+        self.tok.padding_side = "right"
         if self.tok.pad_token is None:
             self.tok.pad_token = self.tok.eos_token
         self.dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -202,14 +202,35 @@ class HFLabelScorer:
         self.ids = [self.tok.encode(" " + w, add_special_tokens=False)[0] for w in ("benign", "c2")]
 
     def score(self, prompts, bs):
+        """All prompts of a run start with the same instruction and examples. That shared part is
+        read once and its attention cache reused, so only each flow's own tokens are computed."""
+        import copy
+
         import torch
-        out = []
+        ids = self.tok(prompts)["input_ids"]
+        first, last = min(ids), max(ids)        # the shared prefix of all is that of these two
+        n = 0
+        while n < min(len(first), len(last)) - 1 and first[n] == last[n]:
+            n += 1
+        order = sorted(range(len(ids)), key=lambda i: len(ids[i]))      # similar lengths together
+        out = np.empty(len(ids), dtype=np.float32)
         with torch.no_grad():
-            for i in range(0, len(prompts), bs):
-                enc = self.tok(prompts[i:i + bs], return_tensors="pt", padding=True).to(self.dev)
-                logits = self.m(**enc).logits[:, -1, self.ids].float()
-                out.append(torch.softmax(logits, -1)[:, 1].cpu().numpy())
-        return np.concatenate(out)
+            cache = self.m(torch.tensor([first[:n]], device=self.dev), use_cache=True,
+                           logits_to_keep=1).past_key_values if n else None
+            for i in range(0, len(order), bs):
+                rows = order[i:i + bs]
+                enc = self.tok.pad({"input_ids": [ids[r][n:] for r in rows]}, return_tensors="pt").to(self.dev)
+                mask, kw = enc["attention_mask"], {}
+                end = mask.sum(1) - 1                                   # each flow's last real token
+                if n:
+                    past = copy.deepcopy(cache)
+                    past.batch_repeat_interleave(len(rows))
+                    kw = dict(past_key_values=past, use_cache=True)
+                    mask = torch.cat([mask.new_ones(len(rows), n), mask], 1)
+                hidden = self.m.model(input_ids=enc["input_ids"], attention_mask=mask, **kw).last_hidden_state
+                logits = self.m.lm_head(hidden[torch.arange(len(rows), device=self.dev), end])[:, self.ids].float()
+                out[rows] = torch.softmax(logits, -1)[:, 1].cpu().numpy()
+        return out
 
 
 REGISTRY = {"random_forest": RandomForest, "xgboost": XGBoost, "llm_encoder": LLMEncoder,
