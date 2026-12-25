@@ -1,0 +1,83 @@
+{
+  "run": "smoke_c",
+  "config": {
+    "name": "smoke_c",
+    "data": {
+      "raw_dir": "data/raw",
+      "cache_dir": "data/cache",
+      "testbeds": [
+        "C"
+      ],
+      "verify_checksums": true
+    },
+    "regimes": [
+      "cell_grouped",
+      "jitter_heldout"
+    ],
+    "cell_folds": 4,
+    "feature_sets": [
+      "core"
+    ],
+    "seeds": [
+      0
+    ],
+    "val_frac": 0.2,
+    "bootstrap": 1000,
+    "detectors": [
+      {
+        "type": "random_forest",
+        "n_estimators": 200
+      }
+    ],
+    "perturbations": [
+      {
+        "type": "padding",
+        "budget": 64
+      },
+      {
+        "type": "padding",
+        "budget": 256
+      },
+      {
+        "type": "padding",
+        "budget": 1024
+      },
+      {
+        "type": "mimicry",
+        "alpha": 0.5
+      },
+      {
+        "type": "mimicry",
+        "alpha": 1.0
+      }
+    ]
+  },
+  "config_sha256_12": "88fa2d437b12",
+  "seeds": [
+    0
+  ],
+  "data_sha256": {
+    "TQH-C2_labels_v110.zip": "9a76cf80d1e9b920b3758df8e8c117da0ee0df6fa5dd81a8c7bb53c9d388ef58"
+  },
+  "git_commit": "aba058ca499c3838a8aa1e4bb4f53edcc48896cd",
+  "versions": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "tqhc2": "0.5.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "sklearn": "1.10.0",
+    "scipy": "1.18.1",
+    "xgboost": "3.5.0",
+    "torch": "2.16.0+cu132",
+    "transformers": "5.27.1",
+    "peft": "0.22.0"
+  },
+  "n_rows": 30,
+  "n_resumed": 0,
+  "n_flows": 22182,
+  "n_c2": 12804,
+  "n_benign_external": 230,
+  "started": "2026-12-25T22:57:14Z",
+  "seconds": 13.8
+}
