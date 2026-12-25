@@ -1,0 +1,20 @@
+# Full classical run for E1 (detection), E2 (generalisation) and the flow-level part of E3.
+# Primary regime: leave-one-testbed-out (agreed with the supervisor).
+name: full_classical
+data: {raw_dir: data/raw, cache_dir: data/cache, testbeds: [A, B, C, D], verify_checksums: true}
+regimes: [loto, cell_grouped, jitter_heldout, transport_transfer]
+cell_folds: 4
+feature_sets: [core, core+ja4]
+seeds: [0, 1, 2, 3, 4]
+val_frac: 0.2
+bootstrap: 1000
+detectors:
+  - {type: random_forest, n_estimators: 200}
+  - {type: xgboost, n_estimators: 300, max_depth: 6, learning_rate: 0.1}
+perturbations:
+  - {type: padding, budget: 64}
+  - {type: padding, budget: 256}
+  - {type: padding, budget: 1024}
+  - {type: mimicry, alpha: 0.25}
+  - {type: mimicry, alpha: 0.5}
+  - {type: mimicry, alpha: 1.0}

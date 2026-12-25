@@ -1,0 +1,19 @@
+# LLM side of E1 on a Colab GPU (approved by the supervisor). Same splits, features and seeds
+# as full.yaml. No detector is refitted on the validation cells here, so compare the LLMs with the
+# random_forest of this run, not with the refitted one of full.yaml.
+# Install first:  pip install -r requirements.txt -r requirements-llm.txt
+name: e1_llm
+data: {raw_dir: data/raw, cache_dir: data/cache, testbeds: [A, B, C, D], verify_checksums: true}
+regimes: [loto]
+feature_sets: [core]
+seeds: [0, 1, 2, 3, 4]
+val_frac: 0.2
+bootstrap: 1000
+refit_on_full_train: false        # one fine-tuning run per split and seed, to bound GPU time
+detectors:
+  - {type: random_forest, n_estimators: 200}                       # reference, same run
+  - {type: llm_encoder, model: distilroberta-base, epochs: 2, n_per_class: 5000}
+  - {type: llm_lora, model: Qwen/Qwen2.5-0.5B, lora_r: 8, lr: 0.0002, epochs: 1, n_per_class: 5000}
+  - {type: llm_prompted, name: llm_zero_shot, model: Qwen/Qwen2.5-1.5B-Instruct, shots: 0}
+  - {type: llm_prompted, name: llm_few_shot, model: Qwen/Qwen2.5-1.5B-Instruct, shots: 4}
+perturbations: []

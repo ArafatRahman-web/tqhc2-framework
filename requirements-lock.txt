@@ -1,0 +1,10 @@
+# Exact versions of the reference run in reference/smoke_c/ (Python 3.13). requirements.txt gives the minimum versions.
+joblib==1.6.0
+numpy==2.5.5
+pandas==3.1.2
+pytest==9.2.0
+PyYAML==6.0.5
+scikit-learn==1.10.0
+scipy==1.18.1
+threadpoolctl==3.8.0
+xgboost==3.5.0
